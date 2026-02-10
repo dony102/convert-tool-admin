@@ -1,0 +1,17 @@
+{
+    "name": "Convert Tool Admin",
+    "short_name": "CT Admin",
+    "description": "License management for Convert Tool",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#0a0a0f",
+    "theme_color": "#0a0a0f",
+    "icons": [
+        {
+            "src": "icons/icon-512.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}

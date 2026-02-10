@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Convert Tool Admin</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icons/icon-512.svg">
+    <link rel="apple-touch-icon" href="icons/icon-512.svg">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(139, 92, 246, 0.12), transparent);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ===== LOGIN SCREEN ===== */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+
+        .login-logo {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .login-subtitle {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(25, 25, 35, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 4px;
+            margin-bottom: 14px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        .login-input::placeholder {
+            letter-spacing: normal;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .login-error {
+            color: #ff0033;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* ===== MAIN APP ===== */
+        #main-app {
+            display: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 0 24px;
+            gap: 12px;
+        }
+
+        .app-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-emoji {
+            font-size: 28px;
+        }
+
+        .header-sub {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #888;
+            padding: 8px 14px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            border-color: #ff0033;
+            color: #ff0033;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 14px 8px;
+            background: rgba(25, 25, 35, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(25, 25, 35, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        /* Form */
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .form-group label {
+            font-size: 11px;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        input,
+        select {
+            padding: 10px 14px;
+            background: rgba(15, 15, 25, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #8b5cf6;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-danger {
+            background: rgba(255, 0, 51, 0.15);
+            color: #ff4466;
+            border: 1px solid rgba(255, 0, 51, 0.2);
+        }
+
+        .btn-success {
+            background: rgba(0, 210, 106, 0.15);
+            color: #00d26a;
+            border: 1px solid rgba(0, 210, 106, 0.2);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+        }
+
+        .btn-outline:hover {
+            border-color: #8b5cf6;
+            color: #fff;
+        }
+
+        /* Generated key */
+        .gen-result {
+            display: none;
+            margin-top: 12px;
+        }
+
+        .gen-key {
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 10px;
+            padding: 14px;
+            font-family: monospace;
+            font-size: 17px;
+            text-align: center;
+            color: #a78bfa;
+            cursor: pointer;
+            letter-spacing: 1.5px;
+            transition: 0.2s;
+        }
+
+        .gen-key:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        .gen-hint {
+            text-align: center;
+            font-size: 11px;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        /* License list */
+        .license-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .license-item:last-child {
+            border-bottom: none;
+        }
+
+        .li-key {
+            font-family: monospace;
+            font-size: 12px;
+            color: #ccc;
+            flex-shrink: 0;
+        }
+
+        .li-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .li-meta {
+            font-size: 11px;
+            color: #555;
+        }
+
+        .li-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-monthly {
+            background: rgba(255, 184, 0, 0.12);
+            color: #ffb800;
+        }
+
+        .badge-yearly {
+            background: rgba(0, 210, 106, 0.12);
+            color: #00d26a;
+        }
+
+        .badge-lifetime {
+            background: rgba(139, 92, 246, 0.12);
+            color: #a78bfa;
+        }
+
+        .badge-available {
+            background: rgba(255, 184, 0, 0.12);
+            color: #ffb800;
+        }
+
+        .badge-active {
+            background: rgba(0, 210, 106, 0.12);
+            color: #00d26a;
+        }
+
+        .badge-revoked {
+            background: rgba(255, 0, 51, 0.12);
+            color: #ff4466;
+        }
+
+        .badge-expired {
+            background: rgba(255, 102, 0, 0.12);
+            color: #ff6600;
+        }
+
+        .empty {
+            text-align: center;
+            color: #444;
+            padding: 30px;
+            font-size: 13px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 210, 106, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .license-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .li-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="login-screen">
+        <div class="login-box">
+            <div class="login-logo">🔐</div>
+            <div class="login-title">Convert Tool Admin</div>
+            <div class="login-subtitle">Masukkan password untuk melanjutkan</div>
+            <input type="password" class="login-input" id="pwd-input" placeholder="Password" autofocus>
+            <button class="login-btn" onclick="doLogin()">Masuk</button>
+            <div class="login-error" id="login-error">Password salah!</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app">
+        <div class="container">
+            <div class="app-header">
+                <div class="header-left">
+                    <span class="header-emoji">🔐</span>
+                    <div>
+                        <h1>Convert Tool Admin</h1>
+                        <div class="header-sub">License Management</div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="doLogout()">Logout</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-num" id="s-total">-</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="s-active" style="color:#00d26a">-</div>
+                    <div class="stat-label">Active</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="s-avail" style="color:#ffb800">-</div>
+                    <div class="stat-label">Available</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num" id="s-expired" style="color:#ff6600">-</div>
+                    <div class="stat-label">Expired</div>
+                </div>
+            </div>
+
+            <!-- Generate -->
+            <div class="card">
+                <h2>➕ Generate License</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tipe</label>
+                        <select id="gen-type">
+                            <option value="monthly">Monthly (30 hari)</option>
+                            <option value="yearly">Yearly (1 tahun)</option>
+                            <option value="lifetime" selected>Lifetime</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Email (opsional)</label>
+                        <input type="email" id="gen-email" placeholder="customer@email.com">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="generateLicense()">⚡ Generate</button>
+                <div class="gen-result" id="gen-result">
+                    <div class="gen-key" id="gen-key" onclick="copyKey()"></div>
+                    <div class="gen-hint">Tap untuk copy</div>
+                </div>
+            </div>
+
+            <!-- License List -->
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                    <h2 style="margin:0">📋 Daftar License</h2>
+                    <button class="btn btn-outline btn-sm" onclick="loadLicenses()">🔄</button>
+                </div>
+                <div id="license-list">
+                    <div class="empty">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, deleteDoc }
+            from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const app = initializeApp({
+            apiKey: "AIzaSyBbWWm7pezH9KOUwhFJaeR5VL1RKD6h1cE",
+            authDomain: "loopmaster-license.firebaseapp.com",
+            projectId: "loopmaster-license",
+            storageBucket: "loopmaster-license.firebasestorage.app",
+            messagingSenderId: "962424943920",
+            appId: "1:962424943920:web:503519d66060ac490044f5"
+        });
+        const db = getFirestore(app);
+        const COL = 'convert-licenses';
+
+        // PASSWORD - hashed for basic security
+        const PWD_HASH = '5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5'; // sha256 of 180201
+
+        async function sha256(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // Login
+        window.doLogin = async function () {
+            const pwd = document.getElementById('pwd-input').value;
+            const hash = await sha256(pwd);
+            if (hash === PWD_HASH) {
+                sessionStorage.setItem('ct_auth', 'true');
+                showApp();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+                document.getElementById('pwd-input').value = '';
+            }
+        };
+
+        window.doLogout = function () {
+            sessionStorage.removeItem('ct_auth');
+            location.reload();
+        };
+
+        // Enter key for login
+        document.getElementById('pwd-input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') window.doLogin();
+        });
+
+        function showApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            loadLicenses();
+        }
+
+        // Check session
+        if (sessionStorage.getItem('ct_auth') === 'true') showApp();
+
+        // Generate key
+        function genKey() {
+            const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            const s = () => Array(4).fill(0).map(() => c[Math.floor(Math.random() * c.length)]).join('');
+            return `CONV-${s()}-${s()}-${s()}`;
+        }
+
+        window.generateLicense = async function () {
+            const type = document.getElementById('gen-type').value;
+            const email = document.getElementById('gen-email').value || '';
+            const key = genKey();
+            try {
+                await setDoc(doc(db, COL, key), {
+                    status: 'available', type, email,
+                    machineId: '', activatedAt: '', expiresAt: '',
+                    createdAt: new Date().toISOString()
+                });
+                document.getElementById('gen-key').textContent = key;
+                document.getElementById('gen-result').style.display = 'block';
+                toast('License dibuat! ✅');
+                loadLicenses();
+            } catch (e) { alert('Error: ' + e.message); }
+        };
+
+        window.copyKey = function () {
+            navigator.clipboard.writeText(document.getElementById('gen-key').textContent);
+            toast('Key di-copy! 📋');
+        };
+
+        // Load licenses
+        window.loadLicenses = async function () {
+            const el = document.getElementById('license-list');
+            el.innerHTML = '<div class="empty">Loading...</div>';
+            try {
+                const snap = await getDocs(collection(db, COL));
+                const list = [];
+                snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+                let active = 0, avail = 0, expired = 0;
+                list.forEach(l => {
+                    const exp = l.expiresAt && new Date() > new Date(l.expiresAt);
+                    if (l.status === 'active' && !exp) active++;
+                    else if (l.status === 'active' && exp) expired++;
+                    else if (l.status === 'available') avail++;
+                });
+                document.getElementById('s-total').textContent = list.length;
+                document.getElementById('s-active').textContent = active;
+                document.getElementById('s-avail').textContent = avail;
+                document.getElementById('s-expired').textContent = expired;
+
+                if (!list.length) { el.innerHTML = '<div class="empty">Belum ada license</div>'; return; }
+
+                el.innerHTML = list.map(l => {
+                    const exp = l.expiresAt && new Date() > new Date(l.expiresAt);
+                    const st = exp ? 'expired' : l.status;
+                    const type = l.type || 'lifetime';
+                    let expText = type === 'lifetime' ? '♾️' : '-';
+                    if (l.expiresAt) {
+                        const d = new Date(l.expiresAt);
+                        const rem = Math.ceil((d - new Date()) / (86400000));
+                        expText = rem > 0 ? `${rem}d left` : 'Expired';
+                    }
+                    return `<div class="license-item">
+                    <span class="li-key">${l.id}</span>
+                    <div class="li-info">
+                        <span class="badge badge-${type}">${type}</span>
+                        <span class="badge badge-${st}">${st}</span>
+                        <span class="li-meta">${expText}</span>
+                        ${l.email ? `<span class="li-meta">• ${l.email}</span>` : ''}
+                    </div>
+                    <div class="li-actions">
+                        ${st === 'active' ? `<button class="btn btn-danger btn-sm" onclick="revoke('${l.id}')">Revoke</button>` : ''}
+                        ${st === 'revoked' || st === 'expired' ? `<button class="btn btn-success btn-sm" onclick="reset('${l.id}')">Reset</button>` : ''}
+                        <button class="btn btn-outline btn-sm" onclick="del('${l.id}')">🗑️</button>
+                    </div>
+                </div>`;
+                }).join('');
+            } catch (e) { el.innerHTML = `<div class="empty" style="color:#f44">${e.message}</div>`; }
+        };
+
+        window.revoke = async (id) => {
+            if (!confirm(`Revoke ${id}?`)) return;
+            await updateDoc(doc(db, COL, id), { status: 'revoked' });
+            toast('Revoked'); loadLicenses();
+        };
+        window.reset = async (id) => {
+            if (!confirm(`Reset ${id}?`)) return;
+            await updateDoc(doc(db, COL, id), { status: 'available', machineId: '', activatedAt: '', expiresAt: '' });
+            toast('Reset OK'); loadLicenses();
+        };
+        window.del = async (id) => {
+            if (!confirm(`HAPUS ${id}?`)) return;
+            await deleteDoc(doc(db, COL, id));
+            toast('Dihapus'); loadLicenses();
+        };
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2000);
+        }
+    </script>
+
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(e => console.log('SW:', e));
+        }
+    </script>
+</body>
+
+</html>
